@@ -1,138 +1,109 @@
 {%- comment -%}
-  Black Friday · Hero con cuenta regresiva.
-  Sección independiente, editable y ocultable. Estilos en assets/bf-home.css.
+  Black Friday · Hero + countdown. Carrusel de hasta 3 slides (bloques),
+  cada uno editable y ocultable. Modo mobile: overlay (texto sobre la imagen)
+  o stacked (texto debajo). Desktop siempre overlay. Estilos en bf-home.css.
+  Compatibilidad: sin bloques, renderiza un slide con los settings de la sección.
 {%- endcomment -%}
 
 {{ 'bf-home.css' | asset_url | stylesheet_tag }}
 
 {%- if section.settings.show_section -%}
   {%- liquid
-    assign has_bottle = false
-    if section.settings.bottle_image != blank
-      assign has_bottle = true
-    endif
-
-    capture bf_style
-      if section.settings.card_radius != blank
-        echo '--bf-radius:' | append: section.settings.card_radius | append: 'px;'
-      endif
-      if section.settings.heading_color != blank
-        echo '--bf-head-color:' | append: section.settings.heading_color | append: ';'
-      endif
-      if section.settings.text_color != blank
-        echo '--bf-body-color:' | append: section.settings.text_color | append: ';'
-      endif
-      if section.settings.accent_color != blank
-        echo '--bf-accent:' | append: section.settings.accent_color | append: ';'
-      endif
-      if section.settings.btn_custom_radius
-        echo '--bf-btn-radius:' | append: section.settings.btn_radius | append: 'px;'
-      endif
-      if section.settings.btn_color != blank
-        echo '--bf-btn-color:' | append: section.settings.btn_color | append: ';'
-      endif
-    endcapture
-    assign scrim = section.settings.bg_overlay | default: 0 | times: 0.01
+    assign slide_blocks = section.blocks | where: 'type', 'slide'
+    assign m_layout = section.settings.mobile_layout | default: 'overlay'
+    assign car_id = 'bfcar-' | append: section.id
   -%}
 
   <section
-    class="bf-hero{% unless has_bottle %} bf-hero--no-bottle{% endunless %}{% if section.settings.bg_image != blank %} bf-hero--has-bg{% endif %}"
-    data-bf-countdown
+    class="bf-herocar bf-herocar--m-{{ m_layout }}"
+    id="{{ car_id }}"
+    data-bf-hero
     data-bf-target="{{ section.settings.countdown_target }}"
-    {% if bf_style != blank %}style="{{ bf_style }}"{% endif %}>
+    data-autoplay="{% if section.settings.autoplay %}{{ section.settings.autoplay_speed | default: 6 }}{% else %}0{% endif %}">
 
-    {%- if section.settings.bg_image != blank -%}
-      <span class="bf-hero__bg" aria-hidden="true"
-        style="background-image:url('{{ section.settings.bg_image | image_url: width: 2400 }}')"></span>
-      {%- if scrim > 0 -%}
-        <span class="bf-hero__scrim" aria-hidden="true" style="opacity:{{ scrim }}"></span>
-      {%- endif -%}
-    {%- endif -%}
-
-    {%- if has_bottle -%}
-      <img
-        class="bf-hero__bottle"
-        src="{{ section.settings.bottle_image | image_url: width: 400 }}"
-        alt=""
-        role="presentation"
-        width="{{ section.settings.bottle_image.width }}"
-        height="{{ section.settings.bottle_image.height }}"
-        loading="lazy">
-    {%- endif -%}
-
-    <div class="bf-hero__content">
-      {%- if section.settings.eyebrow != blank -%}
-        <p class="bf-hero__eyebrow">{{ section.settings.eyebrow | escape }}</p>
-      {%- endif -%}
-
-      {%- if section.settings.heading != blank or section.settings.highlight != blank or section.settings.heading_end != blank -%}
-        <h2 class="bf-hero__title">
-          {{- section.settings.heading | escape }}
-          {%- if section.settings.highlight != blank %} <em>{{ section.settings.highlight | escape }}</em>{% endif -%}
-          {%- if section.settings.heading_end != blank %}<br>{{ section.settings.heading_end | escape }}{% endif -%}
-        </h2>
-      {%- endif -%}
-
-      {%- if section.settings.subtitle != blank -%}
-        <p class="bf-hero__subtitle">{{ section.settings.subtitle | escape }}</p>
-      {%- endif -%}
-
-      {%- if section.settings.show_countdown -%}
-        <ul class="bf-countdown" aria-label="Tiempo restante de la oferta">
-          <li class="bf-flip">
-            <span class="bf-flip__label">{{ section.settings.label_days | escape }}</span>
-            <span class="bf-flip__card"><b data-bf-days>00</b></span>
-          </li>
-          <li class="bf-flip">
-            <span class="bf-flip__label">{{ section.settings.label_hours | escape }}</span>
-            <span class="bf-flip__card"><b data-bf-hours>00</b></span>
-          </li>
-          <li class="bf-flip">
-            <span class="bf-flip__label">{{ section.settings.label_minutes | escape }}</span>
-            <span class="bf-flip__card"><b data-bf-minutes>00</b></span>
-          </li>
-          <li class="bf-flip">
-            <span class="bf-flip__label">{{ section.settings.label_seconds | escape }}</span>
-            <span class="bf-flip__card"><b data-bf-seconds>00</b></span>
-          </li>
-        </ul>
-      {%- endif -%}
-
-      {%- if section.settings.cta_text != blank -%}
-        <a class="button button--primary bf-hero__cta" href="{{ section.settings.cta_link | default: '#' }}">
-          {{- section.settings.cta_text | escape -}}
-        </a>
+    <div class="bf-herocar__track" data-bf-track>
+      {%- if slide_blocks.size > 0 -%}
+        {%- for block in slide_blocks -%}
+          {%- unless block.settings.show == false -%}
+            {% render 'bf-hero-slide', s: block.settings, sec: section.settings %}
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- else -%}
+        {% render 'bf-hero-slide', s: section.settings, sec: section.settings %}
       {%- endif -%}
     </div>
+
+    {%- if section.settings.show_dots and slide_blocks.size > 1 -%}
+      <div class="bf-herocar__dots" data-bf-dots aria-hidden="true">
+        {%- for block in slide_blocks -%}
+          {%- unless block.settings.show == false -%}
+            <button type="button" class="bf-herocar__dot{% if forloop.first %} is-on{% endif %}" data-bf-dot></button>
+          {%- endunless -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
   </section>
 
   <script>
     (function () {
-      var root = document.querySelector('[data-bf-countdown][data-bf-target="{{ section.settings.countdown_target }}"]')
-        || document.currentScript.previousElementSibling;
+      var root = document.getElementById('{{ car_id }}');
       if (!root) return;
+
+      /* Countdown (objetivo compartido, actualiza todos los slides) */
       var target = new Date(root.getAttribute('data-bf-target')).getTime();
-      if (isNaN(target)) return;
-
-      var elDays = root.querySelector('[data-bf-days]');
-      var elHours = root.querySelector('[data-bf-hours]');
-      var elMinutes = root.querySelector('[data-bf-minutes]');
-      var elSeconds = root.querySelector('[data-bf-seconds]');
-      if (!elDays) return;
-
-      function pad(n) { return (n < 10 ? '0' : '') + n; }
-
-      function tick() {
-        var t = Math.max(0, (target - Date.now()) / 1000);
-        elDays.textContent = pad(Math.floor(t / 86400));
-        elHours.textContent = pad(Math.floor((t % 86400) / 3600));
-        elMinutes.textContent = pad(Math.floor((t % 3600) / 60));
-        elSeconds.textContent = pad(Math.floor(t % 60));
-        if (t <= 0 && window.__bfTimer) { clearInterval(window.__bfTimer); }
+      if (!isNaN(target)) {
+        var days = root.querySelectorAll('[data-bf-days]');
+        var hours = root.querySelectorAll('[data-bf-hours]');
+        var mins = root.querySelectorAll('[data-bf-minutes]');
+        var secs = root.querySelectorAll('[data-bf-seconds]');
+        var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+        var setAll = function (list, v) { for (var i = 0; i < list.length; i++) list[i].textContent = v; };
+        var tick = function () {
+          var t = Math.max(0, (target - Date.now()) / 1000);
+          setAll(days, pad(Math.floor(t / 86400)));
+          setAll(hours, pad(Math.floor((t % 86400) / 3600)));
+          setAll(mins, pad(Math.floor((t % 3600) / 60)));
+          setAll(secs, pad(Math.floor(t % 60)));
+          if (t <= 0 && root._bfTimer) clearInterval(root._bfTimer);
+        };
+        tick();
+        root._bfTimer = setInterval(tick, 1000);
       }
 
-      tick();
-      window.__bfTimer = setInterval(tick, 1000);
+      /* Carrusel: dots + autoplay */
+      var track = root.querySelector('[data-bf-track]');
+      var slides = track ? track.children : [];
+      var dots = root.querySelectorAll('[data-bf-dot]');
+      if (!track || slides.length < 2) return;
+
+      function goTo(i) {
+        if (slides[i]) track.scrollTo({ left: slides[i].offsetLeft, behavior: 'smooth' });
+      }
+      for (var d = 0; d < dots.length; d++) {
+        (function (i) { dots[i].addEventListener('click', function () { goTo(i); }); })(d);
+      }
+      function current() {
+        var best = 0, min = Infinity;
+        for (var i = 0; i < slides.length; i++) {
+          var dist = Math.abs(slides[i].offsetLeft - track.scrollLeft);
+          if (dist < min) { min = dist; best = i; }
+        }
+        return best;
+      }
+      track.addEventListener('scroll', function () {
+        var c = current();
+        for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('is-on', i === c);
+      }, { passive: true });
+
+      var speed = parseInt(root.getAttribute('data-autoplay'), 10);
+      if (speed > 0) {
+        var timer = setInterval(function () {
+          var next = (current() + 1) % slides.length;
+          goTo(next);
+        }, speed * 1000);
+        root.addEventListener('mouseenter', function () { clearInterval(timer); });
+        track.addEventListener('touchstart', function () { clearInterval(timer); }, { passive: true });
+      }
     })();
   </script>
 {%- endif -%}
@@ -142,177 +113,95 @@
   "name": "BF · Hero + countdown",
   "tag": "section",
   "class": "bf-section bf-hero-section",
+  "max_blocks": 3,
   "settings": [
+    { "type": "checkbox", "id": "show_section", "label": "Mostrar sección", "default": true },
+    { "type": "header", "content": "Carrusel" },
     {
-      "type": "checkbox",
-      "id": "show_section",
-      "label": "Mostrar sección",
-      "default": true
+      "type": "select", "id": "mobile_layout", "label": "Disposición en mobile", "default": "overlay",
+      "info": "En escritorio el texto siempre va sobre la imagen.",
+      "options": [
+        { "value": "overlay", "label": "Texto sobre la imagen" },
+        { "value": "stacked", "label": "Texto debajo de la imagen" }
+      ]
     },
+    { "type": "checkbox", "id": "show_dots", "label": "Mostrar puntos (varios slides)", "default": true },
+    { "type": "checkbox", "id": "autoplay", "label": "Reproducción automática", "default": false },
+    { "type": "range", "id": "autoplay_speed", "min": 3, "max": 12, "step": 1, "unit": "s", "label": "Velocidad del autoplay", "default": 6 },
+    { "type": "paragraph", "content": "Agrega hasta 3 bloques “Slide”. Si no agregas ninguno, se usa el contenido de abajo como un único slide." },
+
+    { "type": "header", "content": "Contenido (slide único / por defecto)" },
+    { "type": "text", "id": "eyebrow", "label": "Antetítulo", "default": "Black Friday 2026" },
+    { "type": "text", "id": "heading", "label": "Título (inicio)", "default": "Hasta" },
+    { "type": "text", "id": "highlight", "label": "Destacado (acento)", "default": "50%" },
+    { "type": "text", "id": "heading_end", "label": "Título (fin)", "default": "OFF" },
+    { "type": "text", "id": "subtitle", "label": "Subtítulo", "default": "Perfumes originales de diseñador, árabes y nicho." },
+    { "type": "image_picker", "id": "image", "label": "Imagen (mobile 1:1)" },
+    { "type": "image_picker", "id": "image_desktop", "label": "Imagen (escritorio, horizontal)" },
+    { "type": "text", "id": "cta_text", "label": "Texto del botón", "default": "Ver todas las ofertas" },
+    { "type": "url", "id": "cta_link", "label": "Enlace del botón" },
+
+    { "type": "header", "content": "Cuenta regresiva" },
+    { "type": "checkbox", "id": "show_countdown", "label": "Mostrar cuenta regresiva", "default": true },
+    { "type": "text", "id": "countdown_target", "label": "Fecha y hora objetivo", "info": "ISO con zona. Bogotá = -05:00. Ej: 2026-11-27T00:00:00-05:00", "default": "2026-11-27T00:00:00-05:00" },
+    { "type": "text", "id": "label_days", "label": "Etiqueta días", "default": "días" },
+    { "type": "text", "id": "label_hours", "label": "Etiqueta horas", "default": "horas" },
+    { "type": "text", "id": "label_minutes", "label": "Etiqueta minutos", "default": "min" },
+    { "type": "text", "id": "label_seconds", "label": "Etiqueta segundos", "default": "seg" },
+
+    { "type": "header", "content": "Diseño (defaults)" },
+    { "type": "image_picker", "id": "bg_image", "label": "Imagen de fondo (fallback)" },
+    { "type": "range", "id": "bg_overlay", "min": 0, "max": 90, "step": 5, "unit": "%", "label": "Oscurecer imagen", "default": 45 },
+    { "type": "color", "id": "heading_color", "label": "Color del título" },
+    { "type": "color", "id": "text_color", "label": "Color del texto" },
+    { "type": "color", "id": "accent_color", "label": "Color de acento" },
+    { "type": "range", "id": "card_radius", "min": 0, "max": 30, "step": 1, "unit": "px", "label": "Radio de las cards (countdown)", "default": 12 },
+    { "type": "header", "content": "Botón (diseño)" },
+    { "type": "checkbox", "id": "btn_custom_radius", "label": "Usar radio de botón personalizado", "default": false },
+    { "type": "range", "id": "btn_radius", "min": 0, "max": 40, "step": 1, "unit": "px", "label": "Radio del botón", "default": 8 },
+    { "type": "color", "id": "btn_color", "label": "Color del texto del botón" }
+  ],
+  "blocks": [
     {
-      "type": "header",
-      "content": "Contenido"
-    },
-    {
-      "type": "text",
-      "id": "eyebrow",
-      "label": "Antetítulo",
-      "default": "Black Friday 2026"
-    },
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Título (inicio)",
-      "default": "Hasta"
-    },
-    {
-      "type": "text",
-      "id": "highlight",
-      "label": "Destacado (dorado)",
-      "info": "El descuento es el protagonista del hero.",
-      "default": "50%"
-    },
-    {
-      "type": "text",
-      "id": "heading_end",
-      "label": "Título (fin)",
-      "default": "OFF"
-    },
-    {
-      "type": "text",
-      "id": "subtitle",
-      "label": "Subtítulo",
-      "default": "Perfumes originales de diseñador, árabes y nicho."
-    },
-    {
-      "type": "image_picker",
-      "id": "bottle_image",
-      "label": "Imagen decorativa (opcional)",
-      "info": "Botella / producto a la derecha. Si se deja vacío, el texto ocupa todo el ancho."
-    },
-    {
-      "type": "header",
-      "content": "Cuenta regresiva"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_countdown",
-      "label": "Mostrar cuenta regresiva",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "countdown_target",
-      "label": "Fecha y hora objetivo",
-      "info": "Formato ISO con zona horaria. Bogotá = -05:00. Ej: 2026-11-27T00:00:00-05:00",
-      "default": "2026-11-27T00:00:00-05:00"
-    },
-    {
-      "type": "text",
-      "id": "label_days",
-      "label": "Etiqueta días",
-      "default": "días"
-    },
-    {
-      "type": "text",
-      "id": "label_hours",
-      "label": "Etiqueta horas",
-      "default": "horas"
-    },
-    {
-      "type": "text",
-      "id": "label_minutes",
-      "label": "Etiqueta minutos",
-      "default": "min"
-    },
-    {
-      "type": "text",
-      "id": "label_seconds",
-      "label": "Etiqueta segundos",
-      "default": "seg"
-    },
-    {
-      "type": "header",
-      "content": "Botón"
-    },
-    {
-      "type": "text",
-      "id": "cta_text",
-      "label": "Texto del botón",
-      "default": "Ver todas las ofertas"
-    },
-    {
-      "type": "url",
-      "id": "cta_link",
-      "label": "Enlace del botón"
-    },
-    {
-      "type": "header",
-      "content": "Diseño"
-    },
-    {
-      "type": "image_picker",
-      "id": "bg_image",
-      "label": "Imagen de fondo (banner)",
-      "info": "Opcional. Si se deja vacío, se usa el fondo oscuro por defecto."
-    },
-    {
-      "type": "range",
-      "id": "bg_overlay",
-      "min": 0, "max": 90, "step": 5, "unit": "%",
-      "label": "Oscurecer imagen de fondo",
-      "default": 45
-    },
-    {
-      "type": "color",
-      "id": "heading_color",
-      "label": "Color del título"
-    },
-    {
-      "type": "color",
-      "id": "text_color",
-      "label": "Color del texto (antetítulo/subtítulo)"
-    },
-    {
-      "type": "color",
-      "id": "accent_color",
-      "label": "Color de acento",
-      "info": "Destacado del título, antetítulo y botón. Por defecto, el dorado de campaña."
-    },
-    {
-      "type": "range",
-      "id": "card_radius",
-      "min": 0, "max": 30, "step": 1, "unit": "px",
-      "label": "Radio de las cards (countdown)",
-      "default": 12
-    },
-    {
-      "type": "header",
-      "content": "Botón (diseño)"
-    },
-    {
-      "type": "checkbox",
-      "id": "btn_custom_radius",
-      "label": "Usar radio de botón personalizado",
-      "default": false,
-      "info": "Si está apagado, usa el radio de botón del tema."
-    },
-    {
-      "type": "range",
-      "id": "btn_radius",
-      "min": 0, "max": 40, "step": 1, "unit": "px",
-      "label": "Radio del botón",
-      "default": 8
-    },
-    {
-      "type": "color",
-      "id": "btn_color",
-      "label": "Color del texto del botón"
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        { "type": "checkbox", "id": "show", "label": "Mostrar slide", "default": true },
+        { "type": "header", "content": "Contenido" },
+        { "type": "text", "id": "eyebrow", "label": "Antetítulo" },
+        { "type": "text", "id": "heading", "label": "Título (inicio)" },
+        { "type": "text", "id": "highlight", "label": "Destacado (acento)" },
+        { "type": "text", "id": "heading_end", "label": "Título (fin)" },
+        { "type": "text", "id": "subtitle", "label": "Subtítulo" },
+        { "type": "image_picker", "id": "image", "label": "Imagen (mobile 1:1)" },
+        { "type": "image_picker", "id": "image_desktop", "label": "Imagen (escritorio, horizontal)" },
+        { "type": "text", "id": "cta_text", "label": "Texto del botón" },
+        { "type": "url", "id": "cta_link", "label": "Enlace del botón" },
+        { "type": "checkbox", "id": "show_countdown", "label": "Mostrar cuenta regresiva en este slide", "default": false },
+        { "type": "header", "content": "Diseño del slide" },
+        {
+          "type": "select", "id": "text_align", "label": "Alineación del texto", "default": "left",
+          "options": [ { "value": "left", "label": "Izquierda" }, { "value": "center", "label": "Centro" } ]
+        },
+        {
+          "type": "select", "id": "title_font", "label": "Fuente del título", "default": "heading",
+          "options": [ { "value": "heading", "label": "Títulos (Cinzel)" }, { "value": "body", "label": "Cuerpo (Inter)" } ]
+        },
+        { "type": "range", "id": "title_size", "min": 20, "max": 72, "step": 1, "unit": "px", "label": "Tamaño del título (mobile)", "default": 38 },
+        { "type": "range", "id": "subtitle_size", "min": 11, "max": 22, "step": 1, "unit": "px", "label": "Tamaño del subtítulo", "default": 13 },
+        { "type": "range", "id": "eyebrow_size", "min": 9, "max": 16, "step": 1, "unit": "px", "label": "Tamaño del antetítulo", "default": 11 },
+        { "type": "color", "id": "heading_color", "label": "Color del título" },
+        { "type": "color", "id": "text_color", "label": "Color del texto" },
+        { "type": "color", "id": "accent_color", "label": "Color de acento" },
+        { "type": "color", "id": "content_bg", "label": "Fondo del contenido (modo debajo)" },
+        { "type": "range", "id": "bg_overlay", "min": 0, "max": 90, "step": 5, "unit": "%", "label": "Oscurecer imagen (modo sobre)", "default": 45 }
+      ]
     }
   ],
   "presets": [
     {
-      "name": "BF · Hero + countdown"
+      "name": "BF · Hero + countdown",
+      "blocks": [ { "type": "slide" } ]
     }
   ]
 }
