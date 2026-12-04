@@ -1,0 +1,36 @@
+{%- comment -%}
+  Riel horizontal en móvil para secciones de producto, con N productos por
+  fila (incl. 2.5). Params: sid = section.id, cols = nº por fila (string).
+  Scopeado a .section-block-{sid}. No toca sliders slick ya inicializados.
+{%- endcomment -%}
+{%- if cols != blank and cols != 'default' -%}
+<style>
+  @media screen and (max-width: 749px) {
+    .section-block-{{ sid }} .products-flex,
+    .section-block-{{ sid }} .products-grid:not(.slick-initialized),
+    .section-block-{{ sid }} .products-carousel:not(.slick-initialized) {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      gap: 12px !important;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      margin: 0 !important;
+      padding: 0 14px 10px 0 !important;
+    }
+    .section-block-{{ sid }} .products-flex::-webkit-scrollbar,
+    .section-block-{{ sid }} .products-grid::-webkit-scrollbar,
+    .section-block-{{ sid }} .products-carousel::-webkit-scrollbar { display: none; }
+    .section-block-{{ sid }} .products-flex > .product,
+    .section-block-{{ sid }} .products-grid:not(.slick-initialized) > .product,
+    .section-block-{{ sid }} .products-carousel:not(.slick-initialized) > .product {
+      flex: 0 0 calc(100% / {{ cols }} - 10px) !important;
+      width: auto !important;
+      max-width: none !important;
+      margin: 0 !important;
+      scroll-snap-align: start;
+    }
+  }
+</style>
+{%- endif -%}
