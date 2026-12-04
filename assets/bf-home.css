@@ -364,9 +364,14 @@
   .bf-herocar--m-stacked .bf-herocar__slide{min-height:0;background:var(--bf-content-bg,var(--bf-dark))}
   .bf-herocar--m-stacked .bf-herocar__bg,
   .bf-herocar--m-stacked .bf-herocar__scrim{display:none}
-  .bf-herocar--m-stacked .bf-herocar__media{display:block}
-  .bf-herocar--m-stacked .bf-herocar__media img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
-  .bf-herocar--m-stacked .bf-herocar__content{padding:16px 18px 24px;justify-content:flex-start}
+  .bf-herocar--m-stacked .bf-herocar__media{display:block;position:relative;width:100%;aspect-ratio:1/1;overflow:hidden}
+  .bf-herocar--m-stacked .bf-herocar__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0;max-width:none}
+  .bf-herocar--m-stacked .bf-herocar__content{padding:28px 22px 30px;justify-content:flex-start}
+  /* Ritmo: antetítulo pegado al título; más aire antes de la acción */
+  .bf-herocar--m-stacked .bf-herocar__content .bf-hero__title{margin-top:7px}
+  .bf-herocar--m-stacked .bf-herocar__content .bf-hero__subtitle{margin-top:12px;max-width:36ch}
+  .bf-herocar--m-stacked .bf-herocar__content .bf-countdown{margin-top:22px}
+  .bf-herocar--m-stacked .bf-herocar__content .bf-hero__cta{margin-top:24px}
 }
 
 /* ---- Desktop: SIEMPRE texto sobre la imagen (anula stacked) ---- */
