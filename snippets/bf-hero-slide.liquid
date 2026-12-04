@@ -48,6 +48,8 @@
     echo '--bf-title-font:' | append: title_font | append: ';'
     if s.text_align == 'center'
       echo '--bf-align:center;--bf-aitems:center;'
+    elsif s.text_align == 'right'
+      echo '--bf-align:right;--bf-aitems:flex-end;'
     endif
     if s.content_bg != blank
       echo '--bf-content-bg:' | append: s.content_bg | append: ';'

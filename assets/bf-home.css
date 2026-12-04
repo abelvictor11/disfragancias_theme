@@ -363,8 +363,8 @@
   .bf-herocar--m-stacked .bf-herocar__slide{min-height:0;background:var(--bf-content-bg,var(--bf-dark))}
   .bf-herocar--m-stacked .bf-herocar__bg,
   .bf-herocar--m-stacked .bf-herocar__scrim{display:none}
-  .bf-herocar--m-stacked .bf-herocar__media{display:block}
-  .bf-herocar--m-stacked .bf-herocar__media img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+  .bf-herocar--m-stacked .bf-herocar__media{display:block;position:relative;width:100%;aspect-ratio:1/1;overflow:hidden}
+  .bf-herocar--m-stacked .bf-herocar__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0;max-width:none}
   .bf-herocar--m-stacked .bf-herocar__content{padding:16px 18px 24px;justify-content:flex-start}
 }
 
