@@ -1,0 +1,108 @@
+{%- comment -%}
+  Un slide del hero carrusel (BF). Params:
+    s   = settings del slide (block.settings) o de la sección (fallback)
+    sec = section.settings (defaults compartidos + countdown)
+  Reutiliza las clases .bf-hero__* existentes para el contenido.
+{%- endcomment -%}
+{%- liquid
+  assign s_accent = s.accent_color | default: sec.accent_color
+  assign s_head = s.heading_color | default: sec.heading_color
+  assign s_body = s.text_color | default: sec.text_color
+  assign s_radius = s.card_radius | default: sec.card_radius
+  assign scrim = s.bg_overlay | default: sec.bg_overlay | default: 0 | times: 0.01
+
+  assign title_font = 'var(--font-heading-family)'
+  if s.title_font == 'body'
+    assign title_font = 'var(--font-body-family)'
+  endif
+
+  assign img = s.image | default: sec.bg_image
+  assign img_d = s.image_desktop | default: img
+  assign show_cd = s.show_countdown
+  if s.show_countdown == nil
+    assign show_cd = sec.show_countdown
+  endif
+
+  capture style
+    if s_radius != blank
+      echo '--bf-radius:' | append: s_radius | append: 'px;'
+    endif
+    if s_head != blank
+      echo '--bf-head-color:' | append: s_head | append: ';'
+    endif
+    if s_body != blank
+      echo '--bf-body-color:' | append: s_body | append: ';'
+    endif
+    if s_accent != blank
+      echo '--bf-accent:' | append: s_accent | append: ';'
+    endif
+    if s.title_size != blank
+      echo '--bf-title-size:' | append: s.title_size | append: 'px;'
+    endif
+    if s.subtitle_size != blank
+      echo '--bf-sub-size:' | append: s.subtitle_size | append: 'px;'
+    endif
+    if s.eyebrow_size != blank
+      echo '--bf-eyebrow-size:' | append: s.eyebrow_size | append: 'px;'
+    endif
+    echo '--bf-title-font:' | append: title_font | append: ';'
+    if s.text_align == 'center'
+      echo '--bf-align:center;--bf-aitems:center;'
+    elsif s.text_align == 'right'
+      echo '--bf-align:right;--bf-aitems:flex-end;'
+    endif
+    if s.content_bg != blank
+      echo '--bf-content-bg:' | append: s.content_bg | append: ';'
+    endif
+    if sec.btn_custom_radius
+      echo '--bf-btn-radius:' | append: sec.btn_radius | append: 'px;'
+    endif
+    if sec.btn_color != blank
+      echo '--bf-btn-color:' | append: sec.btn_color | append: ';'
+    endif
+  endcapture
+-%}
+
+<article class="bf-herocar__slide{% if img != blank %} bf-herocar__slide--has-img{% endif %}" style="{{ style }}">
+  {%- if img != blank -%}
+    <div class="bf-herocar__media">
+      <img src="{{ img | image_url: width: 900 }}" alt="{{ s.image.alt | default: '' | escape }}"
+        width="{{ img.width }}" height="{{ img.height }}" loading="lazy">
+    </div>
+    <span class="bf-herocar__bg" aria-hidden="true" style="background-image:url('{{ img_d | image_url: width: 2400 }}')"></span>
+    {%- if scrim > 0 -%}
+      <span class="bf-herocar__scrim" aria-hidden="true" style="opacity:{{ scrim }}"></span>
+    {%- endif -%}
+  {%- endif -%}
+
+  <div class="bf-herocar__content">
+    {%- if s.eyebrow != blank -%}
+      <p class="bf-hero__eyebrow">{{ s.eyebrow | escape }}</p>
+    {%- endif -%}
+
+    {%- if s.heading != blank or s.highlight != blank or s.heading_end != blank -%}
+      <h2 class="bf-hero__title">
+        {{- s.heading | escape }}
+        {%- if s.highlight != blank %} <em>{{ s.highlight | escape }}</em>{% endif -%}
+        {%- if s.heading_end != blank %}<br>{{ s.heading_end | escape }}{% endif -%}
+      </h2>
+    {%- endif -%}
+
+    {%- if s.subtitle != blank -%}
+      <p class="bf-hero__subtitle">{{ s.subtitle | escape }}</p>
+    {%- endif -%}
+
+    {%- if show_cd -%}
+      <ul class="bf-countdown" aria-label="Tiempo restante de la oferta">
+        <li class="bf-flip"><span class="bf-flip__label">{{ sec.label_days | escape }}</span><span class="bf-flip__card"><b data-bf-days>00</b></span></li>
+        <li class="bf-flip"><span class="bf-flip__label">{{ sec.label_hours | escape }}</span><span class="bf-flip__card"><b data-bf-hours>00</b></span></li>
+        <li class="bf-flip"><span class="bf-flip__label">{{ sec.label_minutes | escape }}</span><span class="bf-flip__card"><b data-bf-minutes>00</b></span></li>
+        <li class="bf-flip"><span class="bf-flip__label">{{ sec.label_seconds | escape }}</span><span class="bf-flip__card"><b data-bf-seconds>00</b></span></li>
+      </ul>
+    {%- endif -%}
+
+    {%- if s.cta_text != blank -%}
+      <a class="button button--primary bf-hero__cta" href="{{ s.cta_link | default: '#' }}">{{ s.cta_text | escape }}</a>
+    {%- endif -%}
+  </div>
+</article>
