@@ -152,9 +152,21 @@
     { "type": "header", "content": "Diseño (defaults)" },
     { "type": "image_picker", "id": "bg_image", "label": "Imagen de fondo (fallback)" },
     { "type": "range", "id": "bg_overlay", "min": 0, "max": 90, "step": 5, "unit": "%", "label": "Oscurecer imagen", "default": 45 },
+    {
+      "type": "select", "id": "text_align", "label": "Alineación del contenido", "default": "left",
+      "options": [ { "value": "left", "label": "Izquierda" }, { "value": "center", "label": "Centro" }, { "value": "right", "label": "Derecha" } ]
+    },
+    { "type": "color", "id": "content_bg", "label": "Fondo del área del contenido", "info": "Color detrás del texto (en modo “texto debajo de la imagen” es el fondo de esa zona)." },
     { "type": "color", "id": "heading_color", "label": "Color del título" },
     { "type": "color", "id": "text_color", "label": "Color del texto" },
     { "type": "color", "id": "accent_color", "label": "Color de acento" },
+    {
+      "type": "select", "id": "title_font", "label": "Fuente del título", "default": "heading",
+      "options": [ { "value": "heading", "label": "Títulos (Cinzel)" }, { "value": "body", "label": "Cuerpo (Inter)" } ]
+    },
+    { "type": "range", "id": "title_size", "min": 20, "max": 72, "step": 1, "unit": "px", "label": "Tamaño del título (mobile)", "default": 38 },
+    { "type": "range", "id": "subtitle_size", "min": 11, "max": 22, "step": 1, "unit": "px", "label": "Tamaño del subtítulo", "default": 13 },
+    { "type": "range", "id": "eyebrow_size", "min": 9, "max": 16, "step": 1, "unit": "px", "label": "Tamaño del antetítulo", "default": 11 },
     { "type": "range", "id": "card_radius", "min": 0, "max": 30, "step": 1, "unit": "px", "label": "Radio de las cards (countdown)", "default": 12 },
     { "type": "header", "content": "Botón (diseño)" },
     { "type": "checkbox", "id": "btn_custom_radius", "label": "Usar radio de botón personalizado", "default": false },
@@ -180,8 +192,8 @@
         { "type": "checkbox", "id": "show_countdown", "label": "Mostrar cuenta regresiva en este slide", "default": false },
         { "type": "header", "content": "Diseño del slide" },
         {
-          "type": "select", "id": "text_align", "label": "Alineación del texto", "default": "left",
-          "options": [ { "value": "left", "label": "Izquierda" }, { "value": "center", "label": "Centro" } ]
+          "type": "select", "id": "text_align", "label": "Alineación del contenido", "default": "left",
+          "options": [ { "value": "left", "label": "Izquierda" }, { "value": "center", "label": "Centro" }, { "value": "right", "label": "Derecha" } ]
         },
         {
           "type": "select", "id": "title_font", "label": "Fuente del título", "default": "heading",
