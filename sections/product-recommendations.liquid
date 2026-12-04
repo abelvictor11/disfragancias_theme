@@ -305,6 +305,7 @@
             }
         }
     </style>
+    {% render 'bf-mb-rail-style', sid: section.id, cols: section.settings.per_row_mobile %}
     <{% if swipe %}product-slider-component{% else %}div{% endif %} class="halo-block halo-product-block halo-recommendations-block section-block-{{section.id}}{% if settings.banner_animation == 'effect_fade_up' %} scroll-trigger animate--slide-in{% endif %}" id="halo-recommendations-block-{{ section.id }}" data-limit="{{ limit }}" data-layout="{{ layout }}" sectionId="{{ section.id }}" data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ limit }}" data-image-ratio="{{ image_ratio }}" data-swipe="{{ swipe }}" data-recommendations-block style="--grid-gap: {{ grid_gap }}">
         {% if recommendations.performed and recommendations.products_count > 0 %}
             <{% if layout == 'scroll' %}product-scroller{% else %}div{% endif %} class="wrapper-container {% if container == '1170' %}container-1170{% elsif container == '1770' %}container-1770{% elsif container == 'fullwidth'%}container-full{% else %}container{% endif %}">
@@ -805,6 +806,20 @@
                 "label": "5"
             }],
             "default": "5"
+        },
+        {
+            "type": "select",
+            "id": "per_row_mobile",
+            "label": "Productos por fila en móvil",
+            "info": "Independiente del escritorio. 2.5 deja ver que hay más productos a la derecha.",
+            "default": "2.5",
+            "options": [
+                { "value": "default", "label": "Por defecto del tema" },
+                { "value": "1.5", "label": "1.5" },
+                { "value": "2", "label": "2" },
+                { "value": "2.5", "label": "2.5" },
+                { "value": "3", "label": "3" }
+            ]
         },
         {
             "id": "product_block_swipe_on_mobile",
