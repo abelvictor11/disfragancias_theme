@@ -16,21 +16,27 @@ for (const view of ['grid', 'list']) {
     });
 }
 
-// Execute the actual theme's variant lookup, rather than reproducing its algorithm.
 const theme = fs.readFileSync(path.join(root, 'assets/theme.js'), 'utf8');
-const handler = theme.slice(theme.indexOf('changeSwatchQuickShop: function'));
-const lookup = handler.slice(handler.indexOf('switch (optionIndex)'), handler.indexOf('if (selectedVariant == undefined)'));
-function selectedId(optionIndex) {
-    const context = {
-        optionIndex, optionColor: undefined, selectedOption1: undefined,
-        selectedOption2: undefined, selectedOption3: undefined, thisVal: '100 ML',
-        variantList: [{ id: 11, option1: '5 ML (Decant)' }, { id: 22, option1: '100 ML' }]
-    };
-    vm.runInNewContext(lookup, context);
-    return context.selectedVariant && context.selectedVariant.id;
+const start = theme.indexOf('resolveQuickShopVariant: function(');
+const end = theme.indexOf('changeSwatchQuickShop: function', start);
+assert.ok(start >= 0 && end > start, 'El tema debe exponer el resolvedor de compra rápida');
+const halo = vm.runInNewContext('({' + theme.slice(start, end) + '})', { $: (input) => input });
+
+function radio(index, value) {
+    return { length: 1, attr: () => index, val: () => value };
 }
 
-test('el índice real de Size permite al tema elegir 100 ML en vez de conservar el decant', () => {
-    assert.equal(selectedId(0), 22);
-    assert.equal(selectedId(1), undefined, 'Reproduce el fallo de las cards publicadas');
+test('la selección de Size cambia el decant por 100 ML en el formulario activo', () => {
+    const form = {
+        length: 1,
+        find: () => ({ each: (visit) => visit.call(radio('option1', '5 ML (Decant)')) })
+    };
+    const product = {
+        options: ['Size'],
+        variants: [{ id: 11, options: ['5 ML (Decant)'] }, { id: 22, options: ['100 ML'] }]
+    };
+    assert.equal(halo.resolveQuickShopVariant(form, product, radio('option1', '100 ML')).id, 22);
+    assert.equal(halo.resolveQuickShopVariant(form, product, radio('option1', '75 ML')), null);
+    const formWithoutSelection = { length: 1, find: () => ({ each: () => {} }) };
+    assert.equal(halo.resolveQuickShopVariant(formWithoutSelection, product, radio('option2', '100 ML')), null);
 });

@@ -32,9 +32,9 @@
         };
     });
 
-    window.onload = function() {
+    window.addEventListener('load', function() {
         halo.init();
-    }
+    }, { once: true });
 
     var halo = {
         haloTimeout: null,
@@ -223,8 +223,10 @@
         },
 
         loaderScript: function() {
+            var scheduled = false;
             var load = function(){
-                var script = $('[data-loader-script]');
+                scheduled = false;
+                var script = $('[data-loader-script]:not(.is-load)');
 
                 if (script.length > 0) {
                     script.each((index, element) => {
@@ -243,7 +245,11 @@
             }
             
             load();
-            window.addEventListener('scroll', load);
+            window.addEventListener('scroll', function () {
+                if (scheduled) return;
+                scheduled = true;
+                window.requestAnimationFrame(load);
+            }, { passive: true });
         },
 
         buildScript: function(name) {
@@ -1283,9 +1289,7 @@
                 swatchLabel = productGrid.find('.swatch .swatch-label'),
                 isProductCard06 = document.body.classList.contains('product-card-layout-06');
 
-            if (!Number.isFinite(itemToShowMobile) || itemToShowMobile <= 0) {
-                itemToShowMobile = 1;
-            }
+            const hasMobileSlideCount = Number.isFinite(itemToShowMobile) && itemToShowMobile > 0;
 
             if(productGrid.length > 0) {
                 if(productGrid.hasClass('slick-initialized')) return;
@@ -1311,7 +1315,7 @@
                         adaptiveHeight: true,
                         vertical: false,
                         infinite: itemInfinite,
-                        slidesToShow: itemToShowMobile,
+                        slidesToShow: hasMobileSlideCount ? itemToShowMobile : 1,
                         slidesToScroll: 1,
                         arrows: itemArrowsMb,
                         dots: itemDotsMb,
@@ -1516,6 +1520,7 @@
                                 dots: itemDotsMb,
                                 settings: {
                                     get slidesToShow(){
+                                        if (hasMobileSlideCount) return itemToShowMobile;
                                         if (itemToShow == 1) {
                                             if (productGrid.hasClass('special-banner__products--slider') || productGrid.hasClass('special-banner__products--grid')) {
                                                 return this.slidesToShow = 2;
@@ -1533,6 +1538,7 @@
 
                                     },
                                     get slidesToScroll(){
+                                        if (hasMobileSlideCount) return 1;
                                         if (itemToShow == 1) {
                                             return this.slidesToScroll = itemToShow;
                                         }
