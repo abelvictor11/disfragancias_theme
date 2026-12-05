@@ -481,7 +481,7 @@
                                                         assign arrows_mb = section.settings.product_block_arrows_mb
                                                         assign enable_infinite = section.settings.enable_infinite
                                                     -%}
-                                                    <div class="products-carousel products-load column-{{ column }}{% if section.settings.product_block_progress_bar %} enable_progress_bar{% endif %}{% if show_banner %} has__banner_tab{% endif %}" data-item-to-show="{{ column }}" data-item-dots="{{ dots }}" data-item-dots-mb="{{ dots_mb }}" data-item-arrows="{{ arrows }}" data-item-arrows-mb="{{ arrows_mb }}" data-infinite="{{enable_infinite}}">
+                                                    <div class="products-carousel products-load column-{{ column }}{% if section.settings.product_block_progress_bar %} enable_progress_bar{% endif %}{% if show_banner %} has__banner_tab{% endif %}" data-item-to-show="{{ column }}"{% unless section.settings.per_row_mobile == 'default' %} data-item-to-show-mobile="{{ section.settings.per_row_mobile }}"{% endunless %} data-item-dots="{{ dots }}" data-item-dots-mb="{{ dots_mb }}" data-item-arrows="{{ arrows }}" data-item-arrows-mb="{{ arrows_mb }}" data-infinite="{{enable_infinite}}">
                                                 {%- elsif layout == 'scroll' -%}
                                                     {%- liquid
                                                         assign column = section.settings.product_block_per_view 
