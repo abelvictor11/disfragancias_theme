@@ -25,11 +25,11 @@
       {%- if slide_blocks.size > 0 -%}
         {%- for block in slide_blocks -%}
           {%- unless block.settings.show == false -%}
-            {% render 'bf-hero-slide', s: block.settings, sec: section.settings %}
+            {% render 'bf-hero-slide', s: block.settings, sec: section.settings, first: forloop.first %}
           {%- endunless -%}
         {%- endfor -%}
       {%- else -%}
-        {% render 'bf-hero-slide', s: section.settings, sec: section.settings %}
+        {% render 'bf-hero-slide', s: section.settings, sec: section.settings, first: true %}
       {%- endif -%}
     </div>
 
@@ -182,7 +182,15 @@
     { "type": "header", "content": "Botón (diseño)" },
     { "type": "checkbox", "id": "btn_custom_radius", "label": "Usar radio de botón personalizado", "default": false },
     { "type": "range", "id": "btn_radius", "min": 0, "max": 40, "step": 1, "unit": "px", "label": "Radio del botón", "default": 8 },
-    { "type": "color", "id": "btn_color", "label": "Color del texto del botón" }
+    { "type": "color", "id": "btn_color", "label": "Color del texto del botón" },
+    {
+      "type": "select", "id": "btn_align", "label": "Alineación del botón (móvil)", "default": "stretch",
+      "options": [ { "value": "stretch", "label": "Ancho completo" }, { "value": "left", "label": "Izquierda" }, { "value": "center", "label": "Centro" }, { "value": "right", "label": "Derecha" } ]
+    },
+    {
+      "type": "select", "id": "btn_align_desktop", "label": "Alineación del botón (escritorio)", "default": "left",
+      "options": [ { "value": "stretch", "label": "Ancho completo" }, { "value": "left", "label": "Izquierda" }, { "value": "center", "label": "Centro" }, { "value": "right", "label": "Derecha" } ]
+    }
   ],
   "blocks": [
     {
@@ -228,7 +236,16 @@
         { "type": "color", "id": "heading_color_desktop", "label": "Color del título (escritorio)" },
         { "type": "color", "id": "text_color_desktop", "label": "Color del texto (escritorio)" },
         { "type": "color", "id": "accent_color_desktop", "label": "Color de acento (escritorio)" },
-        { "type": "color", "id": "content_bg_desktop", "label": "Fondo del contenido (escritorio)" }
+        { "type": "color", "id": "content_bg_desktop", "label": "Fondo del contenido (escritorio)" },
+        { "type": "header", "content": "Alineación del botón" },
+        {
+          "type": "select", "id": "btn_align", "label": "Botón (móvil)", "default": "stretch",
+          "options": [ { "value": "stretch", "label": "Ancho completo" }, { "value": "left", "label": "Izquierda" }, { "value": "center", "label": "Centro" }, { "value": "right", "label": "Derecha" } ]
+        },
+        {
+          "type": "select", "id": "btn_align_desktop", "label": "Botón (escritorio)", "default": "left",
+          "options": [ { "value": "stretch", "label": "Ancho completo" }, { "value": "left", "label": "Izquierda" }, { "value": "center", "label": "Centro" }, { "value": "right", "label": "Derecha" } ]
+        }
       ]
     }
   ],
