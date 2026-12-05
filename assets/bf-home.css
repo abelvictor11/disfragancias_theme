@@ -382,8 +382,19 @@
   .bf-herocar--m-stacked .bf-herocar__scrim{display:block}
   .bf-herocar--m-stacked .bf-herocar__slide{min-height:78vh;background:var(--bf-dark)}
   .bf-herocar__content{max-width:1320px;width:100%;margin:0 auto;
-    padding:clamp(150px,20vh,240px) 7vw 84px;align-items:var(--bf-aitems,flex-start)}
-  .bf-herocar__content .bf-hero__title{font-size:min(calc(var(--bf-title-size,38px) * 1.7), 72px)}
-  .bf-herocar__content .bf-hero__subtitle{font-size:16px}
+    padding:clamp(150px,20vh,240px) 7vw 84px;
+    align-items:var(--bf-aitems-d, var(--bf-aitems, flex-start));
+    text-align:var(--bf-align-d, var(--bf-align, left));
+    background:var(--bf-content-bg-d, transparent)}
+  /* Variantes de escritorio (heredan de móvil si están vacías) */
+  .bf-herocar__content .bf-hero__eyebrow,
+  .bf-herocar__content .bf-hero__title em{color:var(--bf-accent-d, var(--bf-accent, var(--bf-gold)))}
+  .bf-herocar__content .bf-hero__title{
+    color:var(--bf-head-color-d, var(--bf-head-color, var(--bf-on-dark)));
+    font-size:var(--bf-title-size-d, min(calc(var(--bf-title-size,38px) * 1.7), 72px))}
+  .bf-herocar__content .bf-hero__subtitle{
+    color:var(--bf-body-color-d, var(--bf-body-color, var(--bf-on-dark-mute)));
+    font-size:var(--bf-sub-size-d, 16px)}
+  .bf-herocar__content .bf-hero__cta.button--primary{background:var(--bf-accent-d, var(--bf-accent, var(--bf-gold)));border-color:var(--bf-accent-d, var(--bf-accent, var(--bf-gold)))}
   .bf-herocar__content .bf-countdown{max-width:520px}
 }

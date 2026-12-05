@@ -54,6 +54,35 @@
     if s.content_bg != blank
       echo '--bf-content-bg:' | append: s.content_bg | append: ';'
     endif
+
+    comment
+      Variantes de ESCRITORIO (si están vacías, heredan el valor de móvil).
+    endcomment
+    if s.heading_color_desktop != blank
+      echo '--bf-head-color-d:' | append: s.heading_color_desktop | append: ';'
+    endif
+    if s.text_color_desktop != blank
+      echo '--bf-body-color-d:' | append: s.text_color_desktop | append: ';'
+    endif
+    if s.accent_color_desktop != blank
+      echo '--bf-accent-d:' | append: s.accent_color_desktop | append: ';'
+    endif
+    if s.title_size_desktop != blank and s.title_size_desktop > 0
+      echo '--bf-title-size-d:' | append: s.title_size_desktop | append: 'px;'
+    endif
+    if s.subtitle_size_desktop != blank and s.subtitle_size_desktop > 0
+      echo '--bf-sub-size-d:' | append: s.subtitle_size_desktop | append: 'px;'
+    endif
+    if s.text_align_desktop == 'left'
+      echo '--bf-align-d:left;--bf-aitems-d:flex-start;'
+    elsif s.text_align_desktop == 'center'
+      echo '--bf-align-d:center;--bf-aitems-d:center;'
+    elsif s.text_align_desktop == 'right'
+      echo '--bf-align-d:right;--bf-aitems-d:flex-end;'
+    endif
+    if s.content_bg_desktop != blank
+      echo '--bf-content-bg-d:' | append: s.content_bg_desktop | append: ';'
+    endif
     if sec.btn_custom_radius
       echo '--bf-btn-radius:' | append: sec.btn_radius | append: 'px;'
     endif
