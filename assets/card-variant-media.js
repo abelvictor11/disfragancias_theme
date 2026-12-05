@@ -2,6 +2,7 @@
     'use strict';
 
     var LABEL_SELECTOR = '.card .swatch-label[data-variant-id], .usf-plugin-swatchs label[for^="size-"]';
+    var pendingSelection = new WeakMap();
 
     function closest(element, selector) {
         return element && element.closest ? element.closest(selector) : null;
@@ -270,7 +271,7 @@
         }
     }
 
-    function applyVariant(label) {
+    function scheduleApply(label) {
         var card = closest(label, '.product-item');
         var variantId = variantIdFromLabel(label);
         var product = card && productData(card);
@@ -289,46 +290,31 @@
 
         if (!variant) return;
 
-        updateMainImage(card, imageUrl(variant, label));
-        updateProductLinks(card, variantId);
-    }
+        var previous = pendingSelection.get(card);
+        if (previous) {
+            window.cancelAnimationFrame(previous.frame);
+            window.clearTimeout(previous.retry);
+        }
+        var selection = {};
+        pendingSelection.set(card, selection);
 
-    function scheduleApply(label) {
-        applyVariant(label);
-        window.requestAnimationFrame(function () {
-            applyVariant(label);
-        });
-        window.setTimeout(function () {
-            applyVariant(label);
+        function apply() {
+            if (!card.isConnected || !label.isConnected || pendingSelection.get(card) !== selection) return;
+            updateMainImage(card, imageUrl(variant, label));
+            updateProductLinks(card, variantId);
+            renderPrimaryPrice(card, variant, variants);
+        }
+
+        selection.frame = window.requestAnimationFrame(apply);
+        selection.retry = window.setTimeout(function () {
+            apply();
+            if (pendingSelection.get(card) === selection) pendingSelection.delete(card);
         }, 120);
     }
 
     document.addEventListener('click', function (event) {
         var label = closest(event.target, LABEL_SELECTOR);
-        var card;
-        var product;
-        var variants;
-        var variantId;
-        var i;
-
-        if (!label) return;
-
-        scheduleApply(label);
-        card = closest(label, '.product-item');
-        product = card && productData(card);
-        variants = product && product.variants;
-        variantId = variantIdFromLabel(label);
-
-        for (i = 0; variants && i < variants.length; i++) {
-            if (String(variants[i].id) === variantId) {
-                window.setTimeout(function (variant) {
-                    return function () {
-                        renderPrimaryPrice(card, variant, variants);
-                    };
-                }(variants[i]), 0);
-                break;
-            }
-        }
+        if (label) scheduleApply(label);
     }, true);
 
     scanCards(document);

@@ -355,10 +355,11 @@
 /* Alineación del botón (independiente del contenido). stretch = ancho completo. */
 .bf-herocar__content .bf-hero__cta{align-self:var(--bf-btn-align, stretch) !important;width:auto;margin-left:0;margin-right:0}
 /* dots */
-.bf-herocar__dots{display:flex;justify-content:center;gap:6px;padding:12px 0 2px}
-.bf-herocar__dot{width:7px;height:7px;border-radius:50%;border:0;padding:0;cursor:pointer;
-  background:rgba(131,96,56,.35);transition:width .2s ease,opacity .2s ease,background .2s ease}
-.bf-herocar__dot.is-on{width:18px;border-radius:4px;background:var(--bf-gold)}
+.bf-herocar__dots{display:flex;justify-content:center;padding:4px 0}
+.bf-herocar__dot{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:4px;padding:0;background:transparent;cursor:pointer}
+.bf-herocar__dot::before{content:"";width:8px;height:8px;border:1px solid var(--bf-bronze);border-radius:8px}
+.bf-herocar__dot.is-on::before{width:18px;background:var(--bf-bronze)}
+.bf-herocar__dot:focus-visible{outline:2px solid var(--bf-bronze);outline-offset:-2px}
 
 /* ---- Mobile: modo "texto debajo de la imagen" (stacked) ---- */
 @media screen and (max-width:749px){
