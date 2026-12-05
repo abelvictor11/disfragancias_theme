@@ -168,6 +168,17 @@
     { "type": "range", "id": "subtitle_size", "min": 11, "max": 22, "step": 1, "unit": "px", "label": "Tamaño del subtítulo", "default": 13 },
     { "type": "range", "id": "eyebrow_size", "min": 9, "max": 16, "step": 1, "unit": "px", "label": "Tamaño del antetítulo", "default": 11 },
     { "type": "range", "id": "card_radius", "min": 0, "max": 30, "step": 1, "unit": "px", "label": "Radio de las cards (countdown)", "default": 12 },
+    { "type": "header", "content": "Diseño — escritorio (hereda de móvil si se deja vacío)" },
+    {
+      "type": "select", "id": "text_align_desktop", "label": "Alineación (escritorio)", "default": "inherit",
+      "options": [ { "value": "inherit", "label": "Heredar de móvil" }, { "value": "left", "label": "Izquierda" }, { "value": "center", "label": "Centro" }, { "value": "right", "label": "Derecha" } ]
+    },
+    { "type": "range", "id": "title_size_desktop", "min": 0, "max": 96, "step": 1, "unit": "px", "label": "Tamaño del título (escritorio)", "default": 0, "info": "0 = automático." },
+    { "type": "range", "id": "subtitle_size_desktop", "min": 0, "max": 28, "step": 1, "unit": "px", "label": "Tamaño del subtítulo (escritorio)", "default": 0 },
+    { "type": "color", "id": "heading_color_desktop", "label": "Color del título (escritorio)" },
+    { "type": "color", "id": "text_color_desktop", "label": "Color del texto (escritorio)" },
+    { "type": "color", "id": "accent_color_desktop", "label": "Color de acento (escritorio)" },
+    { "type": "color", "id": "content_bg_desktop", "label": "Fondo del contenido (escritorio)" },
     { "type": "header", "content": "Botón (diseño)" },
     { "type": "checkbox", "id": "btn_custom_radius", "label": "Usar radio de botón personalizado", "default": false },
     { "type": "range", "id": "btn_radius", "min": 0, "max": 40, "step": 1, "unit": "px", "label": "Radio del botón", "default": 8 },
@@ -206,7 +217,18 @@
         { "type": "color", "id": "text_color", "label": "Color del texto" },
         { "type": "color", "id": "accent_color", "label": "Color de acento" },
         { "type": "color", "id": "content_bg", "label": "Fondo del contenido (modo debajo)" },
-        { "type": "range", "id": "bg_overlay", "min": 0, "max": 90, "step": 5, "unit": "%", "label": "Oscurecer imagen (modo sobre)", "default": 45 }
+        { "type": "range", "id": "bg_overlay", "min": 0, "max": 90, "step": 5, "unit": "%", "label": "Oscurecer imagen (modo sobre)", "default": 45 },
+        { "type": "header", "content": "Diseño — escritorio (hereda de móvil si se deja vacío)" },
+        {
+          "type": "select", "id": "text_align_desktop", "label": "Alineación (escritorio)", "default": "inherit",
+          "options": [ { "value": "inherit", "label": "Heredar de móvil" }, { "value": "left", "label": "Izquierda" }, { "value": "center", "label": "Centro" }, { "value": "right", "label": "Derecha" } ]
+        },
+        { "type": "range", "id": "title_size_desktop", "min": 0, "max": 96, "step": 1, "unit": "px", "label": "Tamaño del título (escritorio)", "default": 0, "info": "0 = automático." },
+        { "type": "range", "id": "subtitle_size_desktop", "min": 0, "max": 28, "step": 1, "unit": "px", "label": "Tamaño del subtítulo (escritorio)", "default": 0 },
+        { "type": "color", "id": "heading_color_desktop", "label": "Color del título (escritorio)" },
+        { "type": "color", "id": "text_color_desktop", "label": "Color del texto (escritorio)" },
+        { "type": "color", "id": "accent_color_desktop", "label": "Color de acento (escritorio)" },
+        { "type": "color", "id": "content_bg_desktop", "label": "Fondo del contenido (escritorio)" }
       ]
     }
   ],
