@@ -2,15 +2,17 @@
   Riel horizontal en móvil para secciones de producto, con N productos por
   fila (incl. 2.5). Params: sid = section.id, cols = nº por fila (string).
   Scope con #shopify-section-{sid} (selector de id) para ganar en
-  especificidad a los selectores del tema (.halo-product-block .products-*).
-  No toca sliders slick ya inicializados.
+  especificidad al CSS del tema. Selector DESCENDENTE de .product para
+  sobrevivir al re-render por AJAX (la card puede quedar anidada). Incluye
+  el contenedor .slider (product-slider-component, scroll nativo).
 {%- endcomment -%}
 {%- if cols != blank and cols != 'default' -%}
 <style>
   @media screen and (max-width: 749px) {
     #shopify-section-{{ sid }} .products-flex,
     #shopify-section-{{ sid }} .products-grid:not(.slick-initialized),
-    #shopify-section-{{ sid }} .products-carousel:not(.slick-initialized) {
+    #shopify-section-{{ sid }} .products-carousel:not(.slick-initialized),
+    #shopify-section-{{ sid }} .slider:not(.slick-initialized) {
       display: flex !important;
       flex-wrap: nowrap !important;
       overflow-x: auto !important;
@@ -23,10 +25,12 @@
     }
     #shopify-section-{{ sid }} .products-flex::-webkit-scrollbar,
     #shopify-section-{{ sid }} .products-grid::-webkit-scrollbar,
-    #shopify-section-{{ sid }} .products-carousel::-webkit-scrollbar { display: none; }
-    #shopify-section-{{ sid }} .products-flex > .product,
-    #shopify-section-{{ sid }} .products-grid:not(.slick-initialized) > .product,
-    #shopify-section-{{ sid }} .products-carousel:not(.slick-initialized) > .product {
+    #shopify-section-{{ sid }} .products-carousel::-webkit-scrollbar,
+    #shopify-section-{{ sid }} .slider::-webkit-scrollbar { display: none; }
+    #shopify-section-{{ sid }} .products-flex .product,
+    #shopify-section-{{ sid }} .products-grid:not(.slick-initialized) .product,
+    #shopify-section-{{ sid }} .products-carousel:not(.slick-initialized) .product,
+    #shopify-section-{{ sid }} .slider:not(.slick-initialized) .product {
       flex: 0 0 calc(100% / {{ cols }} - 10px) !important;
       width: calc(100% / {{ cols }} - 10px) !important;
       min-width: 0 !important;
