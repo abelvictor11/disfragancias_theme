@@ -28,7 +28,7 @@
           <p class="section-subtitle">{{ section_subtitle | escape }}</p>
         {%- endif -%}
         {%- if section_title != blank -%}
-          <h2 class="section-title">{{ section_title | escape }}</h2>
+          <h2 class="section-title" id="store-locations-title-{{ section.id }}">{{ section_title | escape }}</h2>
         {%- endif -%}
         {%- if section_description != blank -%}
           <p class="section-description">{{ section_description | escape }}</p>
@@ -37,7 +37,8 @@
     {%- endif -%}
     
     {%- if section.blocks.size > 0 -%}
-      <div class="store-locations-grid layout-{{ cards_layout }}{% if settings.banner_animation == 'effect_fade_up' %} scroll-trigger animate--slide-in{% endif %}"
+      <div class="store-locations-grid layout-{{ cards_layout }}{% if section.blocks.size > 1 %} store-locations-grid--rail{% endif %}{% if settings.banner_animation == 'effect_fade_up' %} scroll-trigger animate--slide-in{% endif %}"
+           {% if section.blocks.size > 1 %}tabindex="0"{% if section_title != blank %} role="region" aria-labelledby="store-locations-title-{{ section.id }}"{% endif %}{% endif %}
            style="--card-bg: {{ card_background }};">
         
         {%- for block in section.blocks -%}
