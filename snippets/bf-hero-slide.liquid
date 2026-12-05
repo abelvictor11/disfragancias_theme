@@ -84,23 +84,22 @@
       echo '--bf-content-bg-d:' | append: s.content_bg_desktop | append: ';'
     endif
 
-    comment Alineación del botón (móvil / escritorio). stretch = ancho completo. endcomment
-    if s.btn_align == 'left'
+    if sec.btn_align == 'left'
       echo '--bf-btn-align:flex-start;'
-    elsif s.btn_align == 'center'
+    elsif sec.btn_align == 'center'
       echo '--bf-btn-align:center;'
-    elsif s.btn_align == 'right'
+    elsif sec.btn_align == 'right'
       echo '--bf-btn-align:flex-end;'
-    elsif s.btn_align == 'stretch'
+    elsif sec.btn_align == 'stretch'
       echo '--bf-btn-align:stretch;'
     endif
-    if s.btn_align_desktop == 'left'
+    if sec.btn_align_desktop == 'left'
       echo '--bf-btn-align-d:flex-start;'
-    elsif s.btn_align_desktop == 'center'
+    elsif sec.btn_align_desktop == 'center'
       echo '--bf-btn-align-d:center;'
-    elsif s.btn_align_desktop == 'right'
+    elsif sec.btn_align_desktop == 'right'
       echo '--bf-btn-align-d:flex-end;'
-    elsif s.btn_align_desktop == 'stretch'
+    elsif sec.btn_align_desktop == 'stretch'
       echo '--bf-btn-align-d:stretch;'
     endif
 
