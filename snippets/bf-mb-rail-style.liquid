@@ -1,14 +1,16 @@
 {%- comment -%}
   Riel horizontal en móvil para secciones de producto, con N productos por
   fila (incl. 2.5). Params: sid = section.id, cols = nº por fila (string).
-  Scopeado a .section-block-{sid}. No toca sliders slick ya inicializados.
+  Scope con #shopify-section-{sid} (selector de id) para ganar en
+  especificidad a los selectores del tema (.halo-product-block .products-*).
+  No toca sliders slick ya inicializados.
 {%- endcomment -%}
 {%- if cols != blank and cols != 'default' -%}
 <style>
   @media screen and (max-width: 749px) {
-    .section-block-{{ sid }} .products-flex,
-    .section-block-{{ sid }} .products-grid:not(.slick-initialized),
-    .section-block-{{ sid }} .products-carousel:not(.slick-initialized) {
+    #shopify-section-{{ sid }} .products-flex,
+    #shopify-section-{{ sid }} .products-grid:not(.slick-initialized),
+    #shopify-section-{{ sid }} .products-carousel:not(.slick-initialized) {
       display: flex !important;
       flex-wrap: nowrap !important;
       overflow-x: auto !important;
@@ -19,14 +21,15 @@
       margin: 0 !important;
       padding: 0 14px 10px 0 !important;
     }
-    .section-block-{{ sid }} .products-flex::-webkit-scrollbar,
-    .section-block-{{ sid }} .products-grid::-webkit-scrollbar,
-    .section-block-{{ sid }} .products-carousel::-webkit-scrollbar { display: none; }
-    .section-block-{{ sid }} .products-flex > .product,
-    .section-block-{{ sid }} .products-grid:not(.slick-initialized) > .product,
-    .section-block-{{ sid }} .products-carousel:not(.slick-initialized) > .product {
+    #shopify-section-{{ sid }} .products-flex::-webkit-scrollbar,
+    #shopify-section-{{ sid }} .products-grid::-webkit-scrollbar,
+    #shopify-section-{{ sid }} .products-carousel::-webkit-scrollbar { display: none; }
+    #shopify-section-{{ sid }} .products-flex > .product,
+    #shopify-section-{{ sid }} .products-grid:not(.slick-initialized) > .product,
+    #shopify-section-{{ sid }} .products-carousel:not(.slick-initialized) > .product {
       flex: 0 0 calc(100% / {{ cols }} - 10px) !important;
-      width: auto !important;
+      width: calc(100% / {{ cols }} - 10px) !important;
+      min-width: 0 !important;
       max-width: none !important;
       margin: 0 !important;
       scroll-snap-align: start;
