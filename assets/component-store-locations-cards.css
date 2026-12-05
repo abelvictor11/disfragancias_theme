@@ -410,6 +410,37 @@
     width: 100%;
     padding: 14px 20px;
   }
+
+  .store-locations-section .store-locations-grid--rail {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 12px) / 1.5);
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-block: 6px 12px;
+  }
+
+  .store-locations-grid--rail:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .store-locations-grid--rail > .store-location-card {
+    min-width: 0;
+    scroll-snap-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .store-locations-grid--rail > .store-location-card:hover {
+    transform: none;
+  }
+
+  .store-locations-grid--rail .store-actions .button {
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: 10px;
+    white-space: normal;
+  }
   
   /* Mobile Modal */
   .store-map-modal {
