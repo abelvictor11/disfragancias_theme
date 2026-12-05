@@ -1274,6 +1274,7 @@
         productBlockSilder: function(wrapper) {
             var productGrid = wrapper.find('.products-carousel'),
                 itemToShow = productGrid.data('item-to-show'),
+                itemToShowMobile = parseFloat(productGrid.attr('data-item-to-show-mobile')),
                 itemDots = productGrid.data('item-dots'),
                 itemDotsMb = productGrid.data('item-dots-mb'),
                 itemArrows = productGrid.data('item-arrows'),
@@ -1281,6 +1282,10 @@
                 itemInfinite = productGrid.data('infinite'),
                 swatchLabel = productGrid.find('.swatch .swatch-label'),
                 isProductCard06 = document.body.classList.contains('product-card-layout-06');
+
+            if (!Number.isFinite(itemToShowMobile) || itemToShowMobile <= 0) {
+                itemToShowMobile = 1;
+            }
 
             if(productGrid.length > 0) {
                 if(productGrid.hasClass('slick-initialized')) return;
@@ -1306,7 +1311,7 @@
                         adaptiveHeight: true,
                         vertical: false,
                         infinite: itemInfinite,
-                        slidesToShow: 1,
+                        slidesToShow: itemToShowMobile,
                         slidesToScroll: 1,
                         arrows: itemArrowsMb,
                         dots: itemDotsMb,
