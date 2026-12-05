@@ -83,6 +83,27 @@
     if s.content_bg_desktop != blank
       echo '--bf-content-bg-d:' | append: s.content_bg_desktop | append: ';'
     endif
+
+    comment Alineación del botón (móvil / escritorio). stretch = ancho completo. endcomment
+    if s.btn_align == 'left'
+      echo '--bf-btn-align:flex-start;'
+    elsif s.btn_align == 'center'
+      echo '--bf-btn-align:center;'
+    elsif s.btn_align == 'right'
+      echo '--bf-btn-align:flex-end;'
+    elsif s.btn_align == 'stretch'
+      echo '--bf-btn-align:stretch;'
+    endif
+    if s.btn_align_desktop == 'left'
+      echo '--bf-btn-align-d:flex-start;'
+    elsif s.btn_align_desktop == 'center'
+      echo '--bf-btn-align-d:center;'
+    elsif s.btn_align_desktop == 'right'
+      echo '--bf-btn-align-d:flex-end;'
+    elsif s.btn_align_desktop == 'stretch'
+      echo '--bf-btn-align-d:stretch;'
+    endif
+
     if sec.btn_custom_radius
       echo '--bf-btn-radius:' | append: sec.btn_radius | append: 'px;'
     endif
@@ -96,7 +117,8 @@
   {%- if img != blank -%}
     <div class="bf-herocar__media">
       <img src="{{ img | image_url: width: 900 }}" alt="{{ s.image.alt | default: '' | escape }}"
-        width="{{ img.width }}" height="{{ img.height }}" loading="lazy">
+        width="{{ img.width }}" height="{{ img.height }}"
+        {% if first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}>
     </div>
     <span class="bf-herocar__bg" aria-hidden="true" style="background-image:url('{{ img_d | image_url: width: 2400 }}')"></span>
     {%- if scrim > 0 -%}

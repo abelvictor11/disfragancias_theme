@@ -353,6 +353,8 @@
 .bf-herocar__content{position:relative;z-index:2;padding:22px 18px;text-align:var(--bf-align,left);
   display:flex;flex-direction:column;align-items:var(--bf-aitems,flex-start)}
 .bf-herocar__content>*+*{margin-top:12px}
+/* Alineación del botón (independiente del contenido). stretch = ancho completo. */
+.bf-herocar__content .bf-hero__cta{align-self:var(--bf-btn-align, stretch);width:auto}
 /* dots */
 .bf-herocar__dots{display:flex;justify-content:center;gap:6px;padding:12px 0 2px}
 .bf-herocar__dot{width:7px;height:7px;border-radius:50%;border:0;padding:0;cursor:pointer;
@@ -396,5 +398,6 @@
     color:var(--bf-body-color-d, var(--bf-body-color, var(--bf-on-dark-mute)));
     font-size:var(--bf-sub-size-d, 16px)}
   .bf-herocar__content .bf-hero__cta.button--primary{background:var(--bf-accent-d, var(--bf-accent, var(--bf-gold)));border-color:var(--bf-accent-d, var(--bf-accent, var(--bf-gold)))}
+  .bf-herocar__content .bf-hero__cta{align-self:var(--bf-btn-align-d, flex-start)}
   .bf-herocar__content .bf-countdown{max-width:520px}
 }
