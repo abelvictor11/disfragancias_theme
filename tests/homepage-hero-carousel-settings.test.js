@@ -7,6 +7,7 @@ const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8')
 
 const heroSlide = read('snippets/bf-hero-slide.liquid');
 const heroSection = read('sections/bf-hero-countdown.liquid');
+const heroStyles = read('assets/bf-home.css');
 const theme = read('assets/theme.js');
 const productBlock = read('sections/product-block.liquid');
 const productTab = read('sections/product-tab-block.liquid');
@@ -17,6 +18,10 @@ test('el hero usa la alineación global que se configura en la sección', () => 
 
   const blockSchema = heroSection.slice(heroSection.indexOf('"blocks"'), heroSection.indexOf('"presets"'));
   assert.doesNotMatch(blockSchema, /"id": "btn_align(?:_desktop)?"/);
+});
+
+test('los márgenes globales del botón no anulan la alineación del CTA', () => {
+  assert.match(heroStyles, /\.bf-herocar__content \.bf-hero__cta\s*\{[^}]*margin-left:\s*0[^}]*margin-right:\s*0[^}]*\}/);
 });
 
 test('los carruseles publican la cantidad móvil para el inicializador', () => {
