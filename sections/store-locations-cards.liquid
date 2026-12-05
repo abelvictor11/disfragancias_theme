@@ -15,7 +15,7 @@
   assign enable_map_preview = section.settings.enable_map_preview
 -%}
 
-<div class="store-locations-section color-{{ section.settings.color_scheme }}" 
+<div class="store-locations-section color-{{ section.settings.color_scheme }}{% if section.settings.hide_details_mobile %} store-locations-section--compact{% endif %}"
      id="store-locations-{{ section.id }}"
      data-section-id="{{ section.id }}"
      data-section-type="store-locations-cards">
@@ -37,7 +37,19 @@
     {%- endif -%}
     
     {%- if section.blocks.size > 0 -%}
+      <store-locations-carousel>
+        {%- if section.blocks.size > 1 -%}
+          <div class="store-locations-controls" data-store-controls hidden>
+            <button type="button" data-store-step="-1" aria-controls="store-locations-track-{{ section.id }}" aria-label="{{ 'general.pagination.previous' | t | escape }}" disabled>
+              <span aria-hidden="true">{% render 'icon-arrow-left' %}</span>
+            </button>
+            <button type="button" data-store-step="1" aria-controls="store-locations-track-{{ section.id }}" aria-label="{{ 'general.pagination.next' | t | escape }}">
+              <span aria-hidden="true">{% render 'icon-arrow-right' %}</span>
+            </button>
+          </div>
+        {%- endif -%}
       <div class="store-locations-grid layout-{{ cards_layout }}{% if section.blocks.size > 1 %} store-locations-grid--rail{% endif %}{% if settings.banner_animation == 'effect_fade_up' %} scroll-trigger animate--slide-in{% endif %}"
+           id="store-locations-track-{{ section.id }}"
            {% if section.blocks.size > 1 %}tabindex="0"{% if section_title != blank %} role="region" aria-labelledby="store-locations-title-{{ section.id }}"{% endif %}{% endif %}
            style="--card-bg: {{ card_background }};">
         
@@ -139,6 +151,7 @@
           </div>
         {%- endfor -%}
       </div>
+      </store-locations-carousel>
     {%- else -%}
       <div class="store-locations-empty text-center">
         <p>{{ 'sections.store_locations.no_locations' | t | default: 'No hay ubicaciones configuradas.' }}</p>
@@ -228,6 +241,74 @@ document.addEventListener('keydown', function(e) {
     background-color: {{ card_background }};
   }
 </style>
+
+{% javascript %}
+  if (!customElements.get('store-locations-carousel')) {
+    customElements.define('store-locations-carousel', class extends HTMLElement {
+      connectedCallback() {
+        if (this.lifecycle) return;
+        this.track = this.querySelector('.store-locations-grid--rail');
+        this.controls = this.querySelector('[data-store-controls]');
+        if (!this.track || !this.controls) return;
+
+        this.lifecycle = new AbortController();
+        const { signal } = this.lifecycle;
+        this.previous = this.controls.querySelector('[data-store-step="-1"]');
+        this.next = this.controls.querySelector('[data-store-step="1"]');
+        this.mobile = matchMedia('(max-width: 767px)');
+        this.track.addEventListener('scroll', () => this.syncControls(), { passive: true, signal });
+        this.controls.addEventListener('click', (event) => {
+          const button = event.target.closest('[data-store-step]');
+          if (button && !button.disabled) this.move(Number(button.dataset.storeStep));
+        }, { signal });
+        this.addEventListener('shopify:block:select', (event) => {
+          const card = event.target.closest('.store-location-card');
+          if (this.mobile.matches && card && card.parentElement === this.track) this.reveal(card);
+        }, { signal });
+        this.mobile.addEventListener('change', () => this.syncControls(), { signal });
+        this.sizeObserver = new ResizeObserver(() => this.syncControls());
+        this.sizeObserver.observe(this.track);
+        this.syncControls();
+      }
+
+      disconnectedCallback() {
+        this.lifecycle?.abort();
+        this.sizeObserver?.disconnect();
+        this.lifecycle = null;
+      }
+
+      syncControls() {
+        const limit = this.track.scrollWidth - this.track.clientWidth;
+        const position = Math.abs(this.track.scrollLeft);
+        this.controls.hidden = !this.mobile.matches || limit <= 1;
+        this.previous.disabled = position <= 1;
+        this.next.disabled = position >= limit - 1;
+      }
+
+      move(direction) {
+        const [first, second] = this.track.children;
+        const step = Math.abs(second.getBoundingClientRect().left - first.getBoundingClientRect().left);
+        const rtl = getComputedStyle(this.track).direction === 'rtl';
+        if (!step) return;
+        const position = Math.abs(this.track.scrollLeft);
+        const limit = this.track.scrollWidth - this.track.clientWidth;
+        const index = direction > 0 ? Math.floor((position + 1) / step) + 1 : Math.ceil((position - 1) / step) - 1;
+        const target = Math.max(0, Math.min(limit, index * step));
+        this.track.scrollTo({
+          left: target * (rtl ? -1 : 1),
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+        });
+      }
+
+      reveal(card) {
+        const bounds = this.track.getBoundingClientRect();
+        const target = card.getBoundingClientRect();
+        const rtl = getComputedStyle(this.track).direction === 'rtl';
+        this.track.scrollBy({ left: rtl ? target.right - bounds.right : target.left - bounds.left });
+      }
+    });
+  }
+{% endjavascript %}
 
 {% schema %}
 {
@@ -324,6 +405,13 @@ document.addEventListener('keydown', function(e) {
           "label": "Lista"
         }
       ]
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_details_mobile",
+      "label": "Ocultar detalles en móvil",
+      "info": "Oculta dirección, teléfono y horario. Se mantienen la foto, el nombre y los botones disponibles.",
+      "default": false
     },
     {
       "type": "color",
